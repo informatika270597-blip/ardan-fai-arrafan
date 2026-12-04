@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoForge — Keranjang & Checkout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand">NEO<span>FORGE.</span></a>
+            <nav>
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="belanja.html" class="nav-link">Belanja</a>
+                <a href="keranjang.html" class="nav-link active">Keranjang <span id="cart-count" class="badge">0</span></a>
+                <a href="profil.html" class="nav-link">Profil</a>
+            </nav>
+            <a href="profil.html" id="account-shortcut" class="btn-outline">Masuk / Daftar</a>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 40px 24px;">
+        <div style="margin-bottom: 20px;">
+            <a href="index.html" class="btn-outline">← Kembali ke Beranda</a>
+        </div>
+
+        <h1 style="font-size: 32px; margin-bottom: 24px;">Keranjang Belanja & Checkout</h1>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 32px; align-items: start;">
+            <!-- Daftar Barang -->
+            <div style="background: #fff; padding: 24px; border-radius: 20px; border: 1px solid var(--line);">
+                <h2 style="font-size: 20px; margin-bottom: 16px;">Produk Dipilih</h2>
+                <div id="cart-items-list"></div>
+            </div>
+
+            <!-- Form Checkout & Pembayaran -->
+            <form id="checkout-form" style="background: #fff; padding: 24px; border-radius: 20px; border: 1px solid var(--line);">
+                <h2 style="font-size: 20px; margin-bottom: 16px;">Ringkasan & Pengiriman</h2>
+
+                <!-- Voucher -->
+                <div style="margin-bottom: 16px;">
+                    <label style="font-weight: 700; font-size: 14px;">Kode Voucher (Coba: NEOFORGE10)</label>
+                    <div style="display: flex; gap: 8px; margin-top: 6px;">
+                        <input type="text" id="voucher-code" class="field" placeholder="Masukkan kode" style="margin: 0;">
+                        <button type="button" onclick="applyVoucher()" class="btn-outline">Pakai</button>
+                    </div>
+                </div>
+
+                <!-- Rincian Harga Otomatis -->
+                <div style="background: var(--cream); padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Subtotal Produk</span>
+                        <strong id="subtotal-text">Rp 0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--sage);">
+                        <span>Diskon Voucher</span>
+                        <strong id="discount-text">- Rp 0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Ongkos Kirim</span>
+                        <strong id="shipping-text">Rp 15.000</strong>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--line); margin: 10px 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 18px;">
+                        <strong>Total Bayar</strong>
+                        <strong id="total-text" style="color: var(--sage);">Rp 0</strong>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 12px;">
+                    <label style="font-weight: 700; font-size: 14px;">Nama Penerima</label>
+                    <input type="text" id="cust-name" class="field" required placeholder="Nama lengkap">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-weight: 700; font-size: 14px;">Nomor WhatsApp</label>
+                    <input type="tel" id="cust-phone" class="field" required placeholder="0812xxxxxxxx">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-weight: 700; font-size: 14px;">Alamat Lengkap</label>
+                    <textarea id="cust-address" class="field" rows="2" required placeholder="Jalan, Kecamatan, Kota"></textarea>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="font-weight: 700; font-size: 14px;">Metode Pembayaran</label>
+                    <select id="payment-method" class="field" required>
+                        <option value="QRIS Instan">QRIS Instan (Otomatis Terverifikasi)</option>
+                        <option value="Virtual Account BCA">Virtual Account BCA</option>
+                        <option value="Virtual Account Mandiri">Virtual Account Mandiri</option>
+                        <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="btn-checkout" class="btn-primary" style="width: 100%; font-size: 16px;">Buat Pesanan Sekarang</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let discountPercent = 0;
+
+        function renderCartPage() {
+            const cart = getCart();
+            const list = document.getElementById("cart-items-list");
+            const btnCheckout = document.getElementById("btn-checkout");
+
+            if (cart.length === 0) {
+                list.innerHTML = `<p style="color: #666b5e; padding: 20px 0;">Keranjang masih kosong. <a href="belanja.html" style="color: var(--sage); font-weight: 700; text-decoration: underline;">Belanja dulu yuk!</a></p>`;
+                btnCheckout.disabled = true;
+                btnCheckout.style.opacity = "0.5";
+                updateTotals(0);
+                return;
+            }
+
+            btnCheckout.disabled = false;
+            btnCheckout.style.opacity = "1";
+            list.innerHTML = "";
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                subtotal += item.price * item.qty;
+                list.innerHTML += `
+                    <div style="display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line);">
+                        <img src="${item.image}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 10px;">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 700;">${item.name}</div>
+                            <div style="color: var(--sage); font-size: 14px;">${formatRupiah(item.price)}</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <button onclick="changeQty(${index}, -1)" class="btn-outline" style="padding: 4px 10px;">-</button>
+                            <strong>${item.qty}</strong>
+                            <button onclick="changeQty(${index}, 1)" class="btn-outline" style="padding: 4px 10px;">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            updateTotals(subtotal);
+        }
+
+        function changeQty(index, delta) {
+            let cart = getCart();
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            saveCart(cart);
+            renderCartPage();
+        }
+
+        function applyVoucher() {
+            const code = document.getElementById("voucher-code").value.trim().toUpperCase();
+            if (code === "NEOFORGE10") {
+                discountPercent = 0.10;
+                showToast("🎉 Voucher NEOFORGE10 aktif! Diskon 10%");
+            } else {
+                discountPercent = 0;
+                showToast("Kode voucher tidak valid.");
+            }
+            renderCartPage();
+        }
+
+        function updateTotals(subtotal) {
+            const shipping = subtotal > 0 ? 15000 : 0;
+            const discount = Math.round(subtotal * discountPercent);
+            const total = subtotal - discount + shipping;
+
+            document.getElementById("subtotal-text").textContent = formatRupiah(subtotal);
+            document.getElementById("discount-text").textContent = `- ${formatRupiah(discount)}`;
+            document.getElementById("shipping-text").textContent = formatRupiah(shipping);
+            document.getElementById("total-text").textContent = formatRupiah(total);
+        }
+
+        // Proses Checkout & Simpan ke Riwayat Pesanan
+        document.getElementById("checkout-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const cart = getCart();
+            if (cart.length === 0) return;
+
+            const orders = JSON.parse(localStorage.getItem("neoforge_orders")) || [];
+            const newOrder = {
+                id: "NF-" + Math.floor(100000 + Math.random() * 900000),
+                date: new Date().toLocaleDateString("id-ID"),
+                items: cart,
+                total: document.getElementById("total-text").textContent,
+                method: document.getElementById("payment-method").value,
+                status: "Sedang Dikemas"
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem("neoforge_orders", JSON.stringify(orders));
+            saveCart([]); // Kosongkan keranjang
+
+            alert(`Pesanan Berhasil Dibuat!\nNomor Pesanan: ${newOrder.id}\nMetode: ${newOrder.method}\nCek status pengirimanmu di halaman Profil.`);
+            window.location.href = "profil.html";
+        });
+
+        renderCartPage();
+    </script>
+</body>
+</html>

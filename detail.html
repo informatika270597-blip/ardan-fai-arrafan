@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoForge — Detail Produk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand">NEO<span>FORGE.</span></a>
+            <nav>
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="belanja.html" class="nav-link active">Belanja</a>
+                <a href="keranjang.html" class="nav-link">Keranjang <span id="cart-count" class="badge">0</span></a>
+                <a href="profil.html" class="nav-link">Profil</a>
+            </nav>
+            <a href="profil.html" id="account-shortcut" class="btn-outline">Masuk / Daftar</a>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 40px 24px;">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px;">
+            <a href="index.html" class="btn-outline">← Kembali ke Beranda</a>
+            <a href="belanja.html" class="btn-outline">← Kembali ke Katalog</a>
+        </div>
+        
+        <div id="product-detail-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 40px; background: #fff; padding: 32px; border-radius: 24px; border: 1px solid var(--line);">
+            <!-- Diisi otomatis oleh JavaScript berdasarkan ID produk -->
+        </div>
+
+        <!-- Bagian Ulasan -->
+        <section style="margin-top: 48px; max-width: 700px;">
+            <h2 style="margin-bottom: 16px;">Ulasan Pembeli</h2>
+            <div id="reviews-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;"></div>
+
+            <form id="review-form" style="background: #fff; padding: 24px; border-radius: 20px; border: 1px solid var(--line);">
+                <h3 style="margin-bottom: 12px;">Tulis Ulasan Produk Ini</h3>
+                <input type="text" id="rev-name" class="field" placeholder="Nama kamu" required style="margin-bottom: 12px;">
+                <select id="rev-rating" class="field" required style="margin-bottom: 12px;">
+                    <option value="5">★★★★★ (5/5 - Sangat Puas)</option>
+                    <option value="4">★★★★☆ (4/5 - Bagus)</option>
+                    <option value="3">★★★☆☆ (3/5 - Cukup)</option>
+                </select>
+                <textarea id="rev-comment" class="field" rows="3" placeholder="Bagikan pengalamanmu menggunakan produk ini..." required style="margin-bottom: 16px;"></textarea>
+                <button type="submit" class="btn-primary">Kirim Ulasan</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const productId = parseInt(params.get("id")) || 1;
+        const product = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+
+        document.title = `NeoForge — ${product.name}`;
+
+        const detailBox = document.getElementById("product-detail-container");
+        detailBox.innerHTML = `
+            <div>
+                <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 380px; object-fit: cover; border-radius: 16px;">
+            </div>
+            <div>
+                <span class="pill">${product.category}</span>
+                <h1 style="font-size: 32px; margin: 12px 0;">${product.name}</h1>
+                <div style="color: #b18335; font-weight: 700; margin-bottom: 12px;">★ ${product.rating} / 5.0 (Terverifikasi)</div>
+                <div style="font-size: 26px; font-weight: 800; color: var(--sage); margin-bottom: 20px;">${formatRupiah(product.price)}</div>
+                <p style="color: #555a4e; margin-bottom: 20px;">${product.desc}</p>
+                <h3 style="font-size: 16px; margin-bottom: 8px;">Spesifikasi Utama:</h3>
+                <ul style="padding-left: 20px; margin-bottom: 24px; color: #555a4e;">
+                    ${product.specs.map(s => `<li style="margin-bottom: 6px;">${s}</li>`).join("")}
+                </ul>
+
+                <div style="margin-bottom: 20px;">
+                    <label for="qty-input" style="display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px;">Jumlah Produk</label>
+                    <div style="display: inline-flex; align-items: center; gap: 10px; background: var(--cream); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);">
+                        <button type="button" id="qty-minus" class="btn-outline" style="padding: 6px 14px;">-</button>
+                        <input type="number" id="qty-input" value="1" min="1" max="20" class="field" style="width: 70px; margin: 0; text-align: center; font-weight: 700;">
+                        <button type="button" id="qty-plus" class="btn-outline" style="padding: 6px 14px;">+</button>
+                    </div>
+                </div>
+
+                <button type="button" id="detail-add-btn" class="btn-primary" style="width: 100%; max-width: 320px;">+ Tambah ke Keranjang</button>
+            </div>
+        `;
+
+        const qtyInput = document.getElementById("qty-input");
+        const qtyMinus = document.getElementById("qty-minus");
+        const qtyPlus = document.getElementById("qty-plus");
+        const detailAddBtn = document.getElementById("detail-add-btn");
+
+        function getSelectedQty() {
+            let val = parseInt(qtyInput.value, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 20) val = 20;
+            qtyInput.value = val;
+            return val;
+        }
+
+        qtyMinus.addEventListener("click", () => {
+            const current = getSelectedQty();
+            if (current > 1) qtyInput.value = current - 1;
+        });
+
+        qtyPlus.addEventListener("click", () => {
+            const current = getSelectedQty();
+            if (current < 20) qtyInput.value = current + 1;
+        });
+
+        qtyInput.addEventListener("change", getSelectedQty);
+
+        detailAddBtn.addEventListener("click", () => {
+            const qty = getSelectedQty();
+            addToCart(product.id, detailAddBtn, qty);
+        });
+
+        // Logika Ulasan Lokal
+        const revKey = `neoforge_reviews_${product.id}`;
+        const defaultReviews = [
+            { name: "Rizky A.", rating: 5, comment: "Kualitas bahannya kokoh banget buat latihan harian, pengiriman juga cepat!" }
+        ];
+
+        function loadReviews() {
+            const saved = JSON.parse(localStorage.getItem(revKey)) || defaultReviews;
+            const list = document.getElementById("reviews-list");
+            list.innerHTML = saved.map(r => `
+                <div style="background: #fff; padding: 16px; border-radius: 14px; border: 1px solid var(--line);">
+                    <div style="display: flex; justify-content: space-between; font-weight: 700;">
+                        <span>${r.name}</span>
+                        <span style="color: #b18335;">${"★".repeat(r.rating)}</span>
+                    </div>
+                    <p style="color: #555a4e; margin-top: 6px; font-size: 14px;">${r.comment}</p>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("review-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const saved = JSON.parse(localStorage.getItem(revKey)) || defaultReviews;
+            saved.unshift({
+                name: document.getElementById("rev-name").value,
+                rating: parseInt(document.getElementById("rev-rating").value),
+                comment: document.getElementById("rev-comment").value
+            });
+            localStorage.setItem(revKey, JSON.stringify(saved));
+            e.target.reset();
+            loadReviews();
+            showToast("Terima kasih! Ulasanmu berhasil dikirim.");
+        });
+
+        loadReviews();
+    </script>
+</body>
+</html>

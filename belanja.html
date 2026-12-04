@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoForge — Belanja Katalog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand">NEO<span>FORGE.</span></a>
+            <nav>
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="belanja.html" class="nav-link active">Belanja</a>
+                <a href="keranjang.html" class="nav-link">Keranjang <span id="cart-count" class="badge">0</span></a>
+                <a href="profil.html" class="nav-link">Profil</a>
+            </nav>
+            <a href="profil.html" id="account-shortcut" class="btn-outline">Masuk / Daftar</a>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 40px 24px;">
+        <div style="margin-bottom: 20px;">
+            <a href="index.html" class="btn-outline">← Kembali ke Beranda</a>
+        </div>
+
+        <span class="pill">THE EQUIPMENT EDIT</span>
+        <h1 style="font-size: 32px; margin: 12px 0;">Katalog Lengkap NeoForge</h1>
+        <p style="color: #666b5e; margin-bottom: 28px;">Temukan 10 perlengkapan kalistenik, nutrisi, dan aksesoris latihan terbaik.</p>
+
+        <!-- Pencarian & Filter -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px;">
+            <div>
+                <label style="font-weight: 700;">Cari Produk</label>
+                <input type="text" id="search-input" class="field" placeholder="Ketik nama produk...">
+            </div>
+            <div>
+                <label style="font-weight: 700;">Filter Kategori</label>
+                <select id="category-filter" class="field">
+                    <option value="all">Semua Kategori</option>
+                    <option value="Kalistenik">Kalistenik</option>
+                    <option value="Nutrisi">Nutrisi</option>
+                    <option value="Aksesoris">Aksesoris</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="catalog-grid" class="grid-products"></div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const grid = document.getElementById("catalog-grid");
+        const searchInput = document.getElementById("search-input");
+        const categoryFilter = document.getElementById("category-filter");
+
+        function renderCatalog() {
+            const keyword = searchInput.value.toLowerCase();
+            const cat = categoryFilter.value;
+            grid.innerHTML = "";
+
+            const filtered = PRODUCTS.filter(p => {
+                const matchName = p.name.toLowerCase().includes(keyword);
+                const matchCat = cat === "all" || p.category === cat;
+                return matchName && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 40px;">Produk tidak ditemukan.</p>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="card">
+                        <a href="detail.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"></a>
+                        <div class="card-body">
+                            <span class="pill" style="align-self: flex-start;">${p.category}</span>
+                            <a href="detail.html?id=${p.id}" class="card-title">${p.name}</a>
+                            <div style="font-size: 13px; color: #b18335; margin-bottom: 6px;">★ ${p.rating} / 5.0</div>
+                            <div class="card-price">${formatRupiah(p.price)}</div>
+                            <div class="card-actions">
+                                <button onclick="addToCart(${p.id}, this)" class="btn-primary" style="flex: 1;">+ Keranjang</button>
+                                <a href="detail.html?id=${p.id}" class="btn-outline">Detail</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        searchInput.addEventListener("input", renderCatalog);
+        categoryFilter.addEventListener("change", renderCatalog);
+        renderCatalog();
+    </script>
+</body>
+</html>

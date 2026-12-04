@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoForge — Beranda</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand">NEO<span>FORGE.</span></a>
+            <nav>
+                <a href="index.html" class="nav-link active">Beranda</a>
+                <a href="belanja.html" class="nav-link">Belanja</a>
+                <a href="keranjang.html" class="nav-link">Keranjang <span id="cart-count" class="badge">0</span></a>
+                <a href="profil.html" class="nav-link">Profil</a>
+            </nav>
+            <a href="profil.html" id="account-shortcut" class="btn-outline">Masuk / Daftar</a>
+        </div>
+    </header>
+
+    <main class="container" style="padding: 40px 24px;">
+        <!-- Hero Banner -->
+        <section class="hero-section">
+            <div>
+                <span class="pill">BUILT FOR THE WORK</span>
+                <h1 class="hero-title">NeoForge: Performa Maksimal, Budget Terukur</h1>
+                <p style="color: #555a4e; margin-bottom: 28px;">Perlengkapan latihan kalistenik dan nutrisi esensial untuk setiap progres. Kualitas yang terasa, harga yang masuk akal.</p>
+                <a href="belanja.html" class="btn-primary">Belanja Sekarang →</a>
+            </div>
+            <div style="text-align: center;">
+                <img src="https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=700&q=80" alt="Kalistenik NeoForge" style="width: 100%; max-height: 340px; object-fit: cover; border-radius: 20px;">
+            </div>
+        </section>
+
+        <!-- Produk Terlaris -->
+        <section style="margin-top: 60px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <span class="pill">PILIHAN KOMUNITAS</span>
+                    <h2 style="font-size: 28px; margin-top: 8px;">Produk Terlaris</h2>
+                </div>
+                <a href="belanja.html" class="btn-outline">Lihat Semua (10 Produk) →</a>
+            </div>
+            <div id="best-sellers" class="grid-products"></div>
+        </section>
+
+        <div style="margin-top: 48px; text-align: center;">
+            <a href="index.html" class="btn-outline">↑ Kembali ke Atas Beranda</a>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        const container = document.getElementById("best-sellers");
+        PRODUCTS.slice(0, 4).forEach(p => {
+            container.innerHTML += `
+                <div class="card">
+                    <a href="detail.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"></a>
+                    <div class="card-body">
+                        <span class="pill" style="align-self: flex-start;">${p.category}</span>
+                        <a href="detail.html?id=${p.id}" class="card-title">${p.name}</a>
+                        <div class="card-price">${formatRupiah(p.price)}</div>
+                        <div class="card-actions">
+                            <button onclick="addToCart(${p.id}, this)" class="btn-primary" style="flex: 1;">+ Keranjang</button>
+                            <a href="detail.html?id=${p.id}" class="btn-outline">Detail</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
