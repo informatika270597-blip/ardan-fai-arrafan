@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoForge — Progress Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="index.html" class="brand">NEO<span>FORGE.</span></a>
+            <nav>
+                <a href="index.html" class="nav-link">Beranda</a>
+                <a href="belanja.html" class="nav-link">Belanja</a>
+                <a href="keranjang.html" class="nav-link">Keranjang <span id="cart-count" class="badge">0</span></a>
+                <a href="profil.html" class="nav-link">Profil</a>
+            </nav>
+            <a href="profil.html" id="account-shortcut" class="btn-outline">Masuk / Daftar</a>
+        </div>
+    </header>
+    <main class="container" style="padding: 40px 24px;">
+        <section>
+            <span class="pill">PROGRESS TRACKER</span>
+            <h1 style="font-size: 32px; margin: 12px 0;">Latihan Terarah, Progres Terjaga</h1>
+            <p style="color: #666b5e; margin-bottom: 22px;">Catat progres, temukan alat yang pas, dan susun paket hematmu — semua di satu tempat.</p>
+
+            <div class="progress-tabs" role="tablist" aria-label="Menu Progress Tracker">
+                <button type="button" role="tab" class="progress-tab" data-tab="log">🔥 Log Latihan</button>
+                <button type="button" role="tab" class="progress-tab" data-tab="finder">🎯 Finder</button>
+                <button type="button" role="tab" class="progress-tab" data-tab="kit">🧰 Kit Builder</button>
+                <span class="progress-ink" aria-hidden="true"></span>
+            </div>
+
+            <div id="panel-log" class="progress-panel" role="tabpanel" hidden>
+            <div class="log-stats">
+                <div class="stat"><b id="st-streak">0</b><span>Streak (hari)</span></div>
+                <div class="stat"><b id="st-sessions">0</b><span>Total sesi</span></div>
+                <div class="stat"><b id="st-reps">0</b><span>Total repetisi</span></div>
+            </div>
+            <div id="badges" class="badges"></div>
+            <div class="log-grid">
+                <form id="log-form" style="background:#fff;padding:24px;border-radius:20px;border:1px solid var(--line);">
+                    <h3 style="margin-bottom:12px;">Catat Sesi Hari Ini</h3>
+                    <select id="log-ex" class="field" style="margin-bottom:12px;">
+                        <option value="pullup">Pull-up</option><option value="pushup">Push-up</option>
+                        <option value="dips">Dips</option><option value="handstand">Handstand</option>
+                        <option value="muscleup">Muscle-up</option><option value="other">Lainnya</option>
+                    </select>
+                    <input type="number" id="log-reps" class="field" min="1" max="999" required placeholder="Jumlah repetisi (atau detik untuk hold)" style="margin-bottom:12px;">
+                    <input type="text" id="log-note" class="field" maxlength="80" placeholder="Catatan (opsional)" style="margin-bottom:16px;">
+                    <button type="submit" class="btn-primary" style="width:100%;">Simpan Sesi</button>
+                </form>
+                <div style="background:#fff;padding:24px;border-radius:20px;border:1px solid var(--line);">
+                    <h3 style="margin-bottom:12px;">7 Hari Terakhir</h3>
+                    <div id="bars" class="bars"></div>
+                </div>
+            </div>
+            <div id="suggest" style="margin-top:24px;"></div>
+            <h3 style="margin: 28px 0 12px;">Riwayat</h3>
+            <div id="history"></div>
+        </div>
+            <div id="panel-finder" class="progress-panel" role="tabpanel" hidden>
+                <p class="progress-lead">Tiga pertanyaan singkat, lalu kami susun paket alat dan nutrisi yang cocok.</p>
+            <div id="quiz" class="quiz-wrap"></div>
+        </div>
+            <div id="panel-kit" class="progress-panel" role="tabpanel" hidden>
+                <p class="progress-lead">Pilih produk yang kamu butuhkan. Makin banyak produk berbeda, makin besar diskon paket.</p>
+            <div class="tier-meter" id="tier-meter">
+                <div class="tier-track"><div class="tier-fill" id="tier-fill"></div></div>
+                <div class="tier-steps"><span data-n="2">2 produk<br><b>5%</b></span><span data-n="3">3 produk<br><b>8%</b></span><span data-n="4">4+ produk<br><b>12%</b></span></div>
+                <div id="tier-hint" class="tier-hint"></div>
+            </div>
+            <div id="kit-grid" class="grid-products"></div>
+            <div class="kit-summary">
+                <div><div>Subtotal: <strong id="kit-sub">Rp 0</strong></div>
+                <div style="color:var(--sage);">Diskon paket <span id="kit-rate">0</span>%: <strong id="kit-disc">- Rp 0</strong></div>
+                <div class="kit-total" id="kit-total">Rp 0</div></div>
+                <button class="btn-primary" id="kit-add" disabled>+ Tambah Paket ke Keranjang</button>
+            </div>
+        </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+    <script>
+(function () { // Finder
+
+        const QUIZ = [
+            { key: "goal", q: "Apa tujuan utamamu sekarang?", opts: [
+                ["pullup", "Pull-up pertama / lebih banyak"], ["muscleup", "Muscle-up & latihan ring"],
+                ["handstand", "Handstand & push-up"], ["mass", "Tambah massa & pemulihan"]] },
+            { key: "level", q: "Seberapa lama kamu berlatih?", opts: [
+                ["beginner", "Pemula (kurang dari 6 bulan)"], ["mid", "Menengah"], ["adv", "Lanjut (lebih dari 2 tahun)"]] },
+            { key: "budget", q: "Budget yang nyaman?", opts: [
+                ["500000", "Hingga Rp 500 ribu"], ["900000", "Hingga Rp 900 ribu"], ["999999999", "Tanpa batas"]] }
+        ];
+        const BASE = { pullup: [3, 4, 8, 10, 6], muscleup: [1, 4, 8, 9, 3], handstand: [2, 9, 8, 4, 10], mass: [5, 6, 7, 10, 4] };
+        const WHY = {
+            1: "Basis latihan ring: pull, dip, hingga muscle-up.", 2: "Meringankan pergelangan saat push-up dan handstand.",
+            3: "Latihan tarik di rumah tanpa perlu bor.", 4: "Membantu progresi dan mobilitas bahu.",
+            5: "Protein praktis untuk menunjang pemulihan.", 6: "Mendukung tenaga pada set berat.",
+            7: "Menggantikan mineral yang hilang lewat keringat.", 8: "Grip tetap kering di bar dan ring.",
+            9: "Menstabilkan pergelangan saat menumpu beban.", 10: "Bawa minuman latihan ke mana saja."
+        };
+        const answers = {};
+        let step = 0;
+        const box = document.getElementById("quiz");
+
+        function renderStep() {
+            const s = QUIZ[step];
+            box.innerHTML = `
+                <div class="quiz-progress">${QUIZ.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
+                <div class="quiz-step">
+                    <small>Pertanyaan ${step + 1} dari ${QUIZ.length}</small>
+                    <h2>${s.q}</h2>
+                    <div class="quiz-opts">${s.opts.map(([v, label]) => `<button type="button" class="quiz-opt" data-v="${v}">${label}</button>`).join("")}</div>
+                    ${step ? `<button type="button" class="btn-outline" id="quiz-back" style="margin-top: 18px;">← Kembali</button>` : ""}
+                </div>`;
+            box.querySelectorAll(".quiz-opt").forEach(b => b.addEventListener("click", () => {
+                answers[s.key] = b.dataset.v;
+                b.classList.add("picked");
+                setTimeout(() => { step++; step < QUIZ.length ? renderStep() : renderResult(); }, 260);
+            }));
+            const back = document.getElementById("quiz-back");
+            if (back) back.addEventListener("click", () => { step--; renderStep(); });
+        }
+
+        function recommend() {
+            let ids = [...BASE[answers.goal]];
+            if (answers.level === "beginner" && !ids.includes(4)) ids.unshift(4);
+            if (answers.level === "adv" && answers.goal !== "mass") ids = ids.filter(id => id !== 4);
+            const budget = Number(answers.budget), picked = [];
+            let sum = 0;
+            for (const id of ids) {
+                const p = PRODUCTS.find(x => x.id === id), price = getSalePrice(p);
+                if (picked.length < 4 && sum + price <= budget) { picked.push(p); sum += price; }
+            }
+            return picked;
+        }
+
+        function renderResult() {
+            const items = recommend();
+            if (!items.length) {
+                box.innerHTML = `<div class="quiz-step"><h2>Budget terlalu ketat untuk paket ini</h2><p style="color:#666b5e;">Coba naikkan budget sedikit atau lihat katalog lengkap.</p><a class="btn-primary" href="belanja.html">Lihat Katalog</a> <button class="btn-outline" id="quiz-again">Ulangi</button></div>`;
+                document.getElementById("quiz-again").addEventListener("click", () => { step = 0; renderStep(); });
+                return;
+            }
+            const sub = items.reduce((s, p) => s + getSalePrice(p), 0);
+            const rate = bundleRate(items.length), disc = Math.round(sub * rate / 100);
+            box.innerHTML = `
+                <div class="quiz-step"><small>Rekomendasi untukmu</small><h2>Paket ${items.length} produk</h2></div>
+                <div class="grid-products">${items.map(p => `
+                    <div class="card"><a href="detail.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"></a>
+                        <div class="card-body"><span class="pill" style="align-self:flex-start;">${p.category}</span>
+                        <a href="detail.html?id=${p.id}" class="card-title">${p.name}</a>
+                        <p style="font-size:13px;color:#666b5e;margin-bottom:10px;">${WHY[p.id]}</p>
+                        ${productPriceMarkup(p)}</div></div>`).join("")}</div>
+                <div class="kit-summary">
+                    <div><div>Subtotal: <strong>${formatRupiah(sub)}</strong></div>
+                    <div style="color:var(--sage);">Diskon paket ${rate}%: <strong>- ${formatRupiah(disc)}</strong></div>
+                    <div class="kit-total">${formatRupiah(sub - disc)}</div></div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn-primary" id="add-all">+ Tambah Semua ke Keranjang</button>
+                        <button class="btn-outline" id="quiz-again">Ulangi</button></div>
+                </div>`;
+            document.getElementById("quiz-again").addEventListener("click", () => { step = 0; renderStep(); });
+            document.getElementById("add-all").addEventListener("click", e => {
+                items.forEach((p, i) => addToCart(p.id, i === items.length - 1 ? e.currentTarget : null, 1));
+            });
+        }
+        renderStep();
+    
+})();
+(function () { // Kit Builder
+
+        const chosen = new Set();
+        const grid = document.getElementById("kit-grid");
+        grid.innerHTML = PRODUCTS.map(p => `
+            <button type="button" class="kit-tile" data-id="${p.id}" aria-pressed="false">
+                <img src="${p.image}" alt="${p.name}">
+                <span class="kit-check">✓</span>
+                <span class="kit-name">${p.name}</span>
+                <span class="kit-price">${formatRupiah(getSalePrice(p))}</span>
+            </button>`).join("");
+
+        function update() {
+            const items = PRODUCTS.filter(p => chosen.has(p.id));
+            const n = items.length, rate = bundleRate(n);
+            const sub = items.reduce((s, p) => s + getSalePrice(p), 0), disc = Math.round(sub * rate / 100);
+            document.getElementById("kit-sub").textContent = formatRupiah(sub);
+            document.getElementById("kit-rate").textContent = rate;
+            document.getElementById("kit-disc").textContent = "- " + formatRupiah(disc);
+            document.getElementById("kit-total").textContent = formatRupiah(sub - disc);
+            document.getElementById("kit-add").disabled = n === 0;
+            document.getElementById("tier-fill").style.width = (n >= 4 ? 100 : n === 3 ? 66 : n === 2 ? 33 : n === 1 ? 8 : 0) + "%";
+            document.querySelectorAll(".tier-steps span").forEach(s => s.classList.toggle("on", n >= Number(s.dataset.n)));
+            const next = nextBundleTier(n);
+            document.getElementById("tier-hint").textContent = n === 0 ? "Pilih produk pertamamu."
+                : next ? `Tambah ${next.min - n} produk lagi untuk diskon ${next.pct}%.` : "Diskon maksimal tercapai 🎉";
+        }
+        grid.addEventListener("click", e => {
+            const tile = e.target.closest(".kit-tile");
+            if (!tile) return;
+            const id = Number(tile.dataset.id);
+            chosen.has(id) ? chosen.delete(id) : chosen.add(id);
+            tile.classList.toggle("selected", chosen.has(id));
+            tile.setAttribute("aria-pressed", chosen.has(id));
+            update();
+        });
+        document.getElementById("kit-add").addEventListener("click", e => {
+            const ids = [...chosen];
+            ids.forEach((id, i) => addToCart(id, i === ids.length - 1 ? e.currentTarget : null, 1));
+        });
+        update();
+    
+})();
+(function () { // Log Latihan
+
+        const KEY = "neoforge_log";
+        const EX = { pullup: "Pull-up", pushup: "Push-up", dips: "Dips", handstand: "Handstand", muscleup: "Muscle-up", other: "Lainnya" };
+        const GEAR = { pullup: [3, 4], pushup: [2, 9], dips: [2, 1], handstand: [2, 9], muscleup: [1, 4], other: [8, 10] };
+        const dayKey = d => d.toLocaleDateString("sv-SE");
+        const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+        const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+
+        function streakOf(list) {
+            const days = new Set(list.map(e => e.day));
+            const d = new Date();
+            if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // hari ini belum latihan: streak masih hidup sampai besok
+            let n = 0;
+            while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+            return n;
+        }
+
+        function render(bump) {
+            const list = load();
+            const streak = streakOf(list);
+            document.getElementById("st-streak").textContent = streak;
+            document.getElementById("st-sessions").textContent = list.length;
+            document.getElementById("st-reps").textContent = list.reduce((s, e) => s + e.reps, 0);
+            if (bump) { const el = document.getElementById("st-streak").parentElement; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+
+            document.getElementById("badges").innerHTML = [3, 7, 14, 30].map(n =>
+                `<span class="badge-chip ${streak >= n ? "on" : ""}">${streak >= n ? "🔥" : "🔒"} ${n} hari</span>`).join("");
+
+            // grafik 7 hari
+            const week = [];
+            for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); week.push(d); }
+            const totals = week.map(d => list.filter(e => e.day === dayKey(d)).reduce((s, e) => s + e.reps, 0));
+            const max = Math.max(1, ...totals);
+            document.getElementById("bars").innerHTML = week.map((d, i) =>
+                `<div class="bar-col"><span class="bar-val">${totals[i] || ""}</span><div class="bar" style="--h:${Math.round(totals[i] / max * 100)}%"></div><small>${d.toLocaleDateString("id-ID", { weekday: "short" })}</small></div>`).join("");
+
+            // saran alat berdasarkan latihan terakhir
+            const last = list[0], box = document.getElementById("suggest");
+            if (last) {
+                const ps = GEAR[last.ex].map(id => PRODUCTS.find(p => p.id === id));
+                box.innerHTML = `<div class="suggest-card"><div><small>SARAN ALAT BERIKUTNYA</small><div style="font-weight:700;margin-top:4px;">${streak >= 7 ? `Streak ${streak} hari! ` : ""}Untuk latihan ${EX[last.ex]}-mu:</div></div>
+                    <div class="suggest-items">${ps.map(p => `<a href="detail.html?id=${p.id}" class="btn-outline">${p.name} · ${formatRupiah(getSalePrice(p))}</a>`).join("")}</div></div>`;
+            } else box.innerHTML = "";
+
+            document.getElementById("history").innerHTML = list.length ? list.slice(0, 15).map((e, i) => `
+                <div class="log-row"><div><strong>${EX[e.ex]}</strong> · ${e.reps} rep${e.note ? ` <span style="color:#666b5e;">— ${escapeHTML(e.note)}</span>` : ""}
+                <div style="font-size:12px;color:#8a8c80;">${new Date(e.day + "T12:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}</div></div>
+                <button class="btn-outline" data-del="${e.id}" style="padding:4px 12px;" aria-label="Hapus sesi">✕</button></div>`).join("")
+                : `<p style="color:#666b5e;">Belum ada sesi. Catat latihan pertamamu di atas.</p>`;
+        }
+
+        document.getElementById("log-form").addEventListener("submit", e => {
+            e.preventDefault();
+            const reps = parseInt(document.getElementById("log-reps").value, 10);
+            if (!reps || reps < 1) return;
+            const list = load();
+            list.unshift({ id: Date.now(), day: dayKey(new Date()), ex: document.getElementById("log-ex").value, reps, note: document.getElementById("log-note").value.trim() });
+            save(list);
+            e.target.reset();
+            showToast("✓ Sesi tersimpan!");
+            render(true);
+        });
+        document.getElementById("history").addEventListener("click", e => {
+            const b = e.target.closest("[data-del]");
+            if (!b) return;
+            save(load().filter(x => String(x.id) !== b.dataset.del));
+            render();
+        });
+        render();
+    
+})();
+
+// Tab Progress Tracker (hash: #log, #finder, #kit)
+(function () {
+    const tabs = [...document.querySelectorAll(".progress-tab")];
+    const ink = document.querySelector(".progress-ink");
+    function show(name) {
+        if (!document.getElementById("panel-" + name)) name = "log";
+        tabs.forEach(t => {
+            const on = t.dataset.tab === name;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", on);
+            if (on && ink) { ink.style.width = t.offsetWidth + "px"; ink.style.transform = `translateX(${t.offsetLeft}px)`; }
+        });
+        document.querySelectorAll(".progress-panel").forEach(p => { p.hidden = p.id !== "panel-" + name; });
+    }
+    tabs.forEach(t => t.addEventListener("click", () => {
+        history.replaceState(null, "", "#" + t.dataset.tab);
+        show(t.dataset.tab);
+    }));
+    window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+    window.addEventListener("resize", () => show(location.hash.slice(1)));
+    show(location.hash.slice(1) || "log");
+    window.addEventListener("load", () => show(location.hash.slice(1) || "log"));
+})();
+    </script>
+</body>
+</html>

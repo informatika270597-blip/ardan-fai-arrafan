@@ -1,0 +1,20 @@
+NeoForge - pembaruan foto produk
+
+Foto produk tersimpan di assets/images/ dan dipanggil melalui properti image
+pada database PRODUCTS di script.js.
+
+Pemetaan foto:
+1. Wooden Gymnastic Rings
+2. Parallettes Kayu Solid
+3. Wall-Mounted Pull-Up Bar
+4. Heavy Duty Resistance Band Set
+5. Whey Protein Isolate Chocolate Peanut Butter
+6. Creatine Monohydrate Pure 300g
+7. Electrolyte Hydration Powder
+8. Premium Liquid Chalk 200ml
+9. Wrist Wraps Support Earth Tone
+10. Minimalist Training Shaker
+
+Catatan: foto pull-up bar yang diberikan menunjukkan model wall-mounted.
+Foto shaker tidak memastikan bahan stainless steel, sehingga nama produk
+disesuaikan menjadi Minimalist Training Shaker.
